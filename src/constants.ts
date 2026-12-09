@@ -360,46 +360,47 @@ export const CHARACTER_ORIGIN_Y_RATIO = 0.62;
 /** Clearance kept between the timer bar and the top of a raised flag. */
 export const CHARACTER_TOP_MARGIN = 14;
 
-export const SKIN_COLOR = '#fcd9b6';
-export const SKIN_SHADE = '#e8b68c';
+export const SKIN_COLOR = '#ffe4d2';
+export const SKIN_SHADE = '#f6c4a6';
 export const BODY_COLOR = '#f8fafc';
-export const BODY_SHADE = '#cbd5e1';
+export const BODY_SHADE = '#dbe4f0';
 export const SKIRT_COLOR = '#1e3a8a';
-export const SOCK_COLOR = '#f8fafc';
-export const SHOE_COLOR = '#7c2d12';
+export const SOCK_COLOR = '#ffffff';
+export const SHOE_COLOR = '#6b3a2a';
 export const POLE_COLOR = '#a16207';
 export const POLE_KNOB_COLOR = GOLD_COLOR;
 export const BLUE_FLAG_COLOR = '#2563eb';
 export const WHITE_FLAG_COLOR = '#f8fafc';
 export const FLAG_OUTLINE = '#1e293b';
-export const CHARACTER_OUTLINE = '#1e293b';
-export const CHARACTER_OUTLINE_W = 2;
+export const CHARACTER_OUTLINE = '#4a3040';
+export const CHARACTER_OUTLINE_W = 1.6;
 
-export const HEAD_DY = -78;
-export const HEAD_RX = 38;
-export const HEAD_RY = 44;
-export const BODY_W = 60;
-export const BODY_H = 66;
+export const HEAD_DY = -74;
+export const HEAD_RX = 44;
+export const HEAD_RY = 42;
+export const BODY_W = 46;
+export const BODY_H = 56;
 export const BODY_TOP_DY = -34;
-export const BODY_CORNER = 10;
-export const SKIRT_H = 26;
-export const SKIRT_FLARE = 12;
-export const LEG_W = 13;
+/** How much narrower the waist is than the shoulders (each side). */
+export const BODY_TAPER = 5;
+export const SKIRT_H = 30;
+export const SKIRT_FLARE = 15;
+export const LEG_W = 10;
 export const LEG_H = 30;
-export const LEG_DX = 13;
-export const SHOE_W = 22;
-export const SHOE_H = 10;
-export const SHADOW_RX = 64;
+export const LEG_DX = 10;
+export const SHOE_W = 18;
+export const SHOE_H = 9;
+export const SHADOW_RX = 58;
 export const SHADOW_RY = 11;
 export const SHADOW_COLOR = 'rgba(15, 23, 42, 0.28)';
 /** Distance from the origin down to the soles (shadow center). */
 export const FEET_DY = BODY_TOP_DY + BODY_H + SKIRT_H + LEG_H + SHOE_H;
 
-export const SHOULDER_DX = 28;
-export const SHOULDER_DY = -22;
-export const ARM_LENGTH = 95;
-export const ARM_WIDTH = 12;
-export const HAND_RADIUS = 8;
+export const SHOULDER_DX = 23;
+export const SHOULDER_DY = -24;
+export const ARM_LENGTH = 88;
+export const ARM_WIDTH = 9;
+export const HAND_RADIUS = 7;
 export const POLE_LENGTH = 150;
 export const POLE_WIDTH = 5;
 /** Portion of the pole that sticks out below the fist. */
@@ -426,17 +427,45 @@ export const FLAG_WAVE_SPEED_GAIN = 0.02;
 export const FLAG_WAVE_AMPL_MAX = 14;
 
 // Face / hair
-export const HAIR_COLOR = '#7c3aed';
-export const HAIR_HIGHLIGHT = '#a78bfa';
+export const HAIR_COLOR = '#ff9ec4';
+export const HAIR_HIGHLIGHT = '#ffd3e4';
 export const EYE_WHITE = '#ffffff';
-export const EYE_IRIS = '#1d4ed8';
-export const EYE_PUPIL = '#0f172a';
+export const EYE_IRIS = '#3b82f6';
+export const EYE_PUPIL = '#1e2a5a';
 export const EYE_HIGHLIGHT = '#f0f9ff';
-export const BROW_COLOR = '#4c1d95';
-export const BLUSH_COLOR = 'rgba(244, 114, 182, 0.55)';
-export const MOUTH_COLOR = '#be123c';
+export const BROW_COLOR = '#c2557f';
+export const BLUSH_COLOR = 'rgba(255, 120, 150, 0.45)';
+export const MOUTH_COLOR = '#e0526e';
 export const COLLAR_COLOR = '#1e3a8a';
-export const TIE_COLOR = '#ef4444';
+export const HAIR_SHADE = '#f06a9b';
+export const HAIR_OUTLINE = '#b8436f';
+export const EYE_IRIS_DARK = '#1e3a8a';
+export const EYE_IRIS_GLOW = 'rgba(165, 243, 252, 0.75)';
+export const LASH_COLOR = '#3b2434';
+export const MOUTH_INNER_COLOR = '#ff9aa8';
+export const TEAR_COLOR = '#7dd3fc';
+export const RIBBON_COLOR = '#ef4444';
+export const RIBBON_SHADE = '#b91c1c';
+export const COLLAR_STRIPE_COLOR = '#f8fafc';
+export const SKIRT_PLEAT_COLOR = '#172554';
+export const SKIRT_PLEATS = 5;
+
+// Face layout, relative to the head center. Chibi rules of thumb: features
+// sit low on the face and the eyes are about a third of the head height.
+export const EYE_DX = 18;
+export const EYE_DY = 11;
+export const EYE_RX = 10;
+export const EYE_RY = 13;
+export const BROW_DY = -14;
+export const BLUSH_DX = 28;
+export const BLUSH_DY = 22;
+export const MOUTH_DY = 27;
+
+// Twin tails
+export const TAIL_LENGTH = 100;
+export const TAIL_WIDTH = 34;
+export const TAIL_SWAY_AMPL = 5;
+export const TAIL_SWAY_SPEED = 1.7;
 
 // Idle animation (breath/bob)
 export const IDLE_BOB_AMPL = 3;

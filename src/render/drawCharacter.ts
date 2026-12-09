@@ -18,7 +18,7 @@ import {
   BODY_W,
   BODY_H,
   BODY_TOP_DY,
-  BODY_CORNER,
+  BODY_TAPER,
   SKIRT_H,
   SKIRT_FLARE,
   LEG_W,
@@ -41,6 +41,30 @@ import {
   POLE_KNOB_RADIUS,
   HAIR_COLOR,
   HAIR_HIGHLIGHT,
+  HAIR_SHADE,
+  HAIR_OUTLINE,
+  EYE_IRIS_DARK,
+  EYE_IRIS_GLOW,
+  LASH_COLOR,
+  MOUTH_INNER_COLOR,
+  TEAR_COLOR,
+  RIBBON_COLOR,
+  RIBBON_SHADE,
+  COLLAR_STRIPE_COLOR,
+  SKIRT_PLEAT_COLOR,
+  SKIRT_PLEATS,
+  EYE_DX,
+  EYE_DY,
+  EYE_RX,
+  EYE_RY,
+  BROW_DY,
+  BLUSH_DX,
+  BLUSH_DY,
+  MOUTH_DY,
+  TAIL_LENGTH,
+  TAIL_WIDTH,
+  TAIL_SWAY_AMPL,
+  TAIL_SWAY_SPEED,
   EYE_WHITE,
   EYE_IRIS,
   EYE_PUPIL,
@@ -49,7 +73,6 @@ import {
   BLUSH_COLOR,
   MOUTH_COLOR,
   COLLAR_COLOR,
-  TIE_COLOR,
   IDLE_BOB_AMPL,
   IDLE_BOB_PERIOD_S,
   BLINK_PERIOD_S,
@@ -128,119 +151,114 @@ function drawArmAndFlag(
   ctx.stroke();
 }
 
-function drawHead(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  mood: Mood,
-  time: number,
-): void {
-  // Back hair silhouette (behind face)
-  ctx.fillStyle = HAIR_COLOR;
-  ctx.strokeStyle = CHARACTER_OUTLINE;
-  ctx.lineWidth = CHARACTER_OUTLINE_W;
+/** One twin tail behind the body, in head-local coordinates. `dir` is -1
+ *  (screen left) or +1; `sway` shifts the tip so the hair drifts in the wind. */
+function drawTail(ctx: CanvasRenderingContext2D, dir: number, sway: number): void {
+  const rootX = dir * (HEAD_RX - 4);
+  const outerX = dir * (HEAD_RX + TAIL_WIDTH);
+  const tipX = dir * (HEAD_RX + TAIL_WIDTH * 0.55) + sway;
   ctx.beginPath();
-  ctx.ellipse(cx, cy + 4, HEAD_RX + 8, HEAD_RY + 6, 0, 0, TAU);
+  ctx.moveTo(rootX, -16);
+  ctx.bezierCurveTo(outerX, -10, outerX + sway + dir * 4, TAIL_LENGTH * 0.5, tipX, TAIL_LENGTH);
+  ctx.bezierCurveTo(
+    dir * (HEAD_RX + 8) + sway * 0.5, TAIL_LENGTH * 0.62,
+    dir * (HEAD_RX + 6), TAIL_LENGTH * 0.3,
+    dir * (HEAD_RX - 8), 8,
+  );
+  ctx.closePath();
+  ctx.fillStyle = HAIR_COLOR;
   ctx.fill();
   ctx.stroke();
+  // Inner shade strand for depth
+  ctx.beginPath();
+  ctx.moveTo(dir * (HEAD_RX + 6), 4);
+  ctx.quadraticCurveTo(dir * (HEAD_RX + TAIL_WIDTH * 0.7) + sway * 0.6, TAIL_LENGTH * 0.45, tipX, TAIL_LENGTH - 6);
+  ctx.save();
+  ctx.strokeStyle = HAIR_SHADE;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.restore();
+}
 
-  // Twin tails (small puffs on each side)
+/** Ribbon bow tying a twin tail, centered on (x, y). */
+function drawBow(ctx: CanvasRenderingContext2D, x: number, y: number, size: number): void {
+  ctx.fillStyle = RIBBON_COLOR;
+  ctx.strokeStyle = RIBBON_SHADE;
+  ctx.lineWidth = 1.2;
   for (const dir of [-1, 1]) {
     ctx.beginPath();
-    ctx.ellipse(cx + dir * (HEAD_RX + 8), cy + 10, 10, 18, dir * 0.5, 0, TAU);
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + dir * size, y - size * 0.7);
+    ctx.lineTo(x + dir * size, y + size * 0.7);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
   }
-
-  // Face
-  ctx.fillStyle = SKIN_COLOR;
   ctx.beginPath();
-  ctx.ellipse(cx, cy, HEAD_RX, HEAD_RY, 0, 0, TAU);
+  ctx.arc(x, y, size * 0.28, 0, TAU);
   ctx.fill();
-
-  // Front bangs — a fringe along the upper third of the face, clipped to the
-  // hair silhouette so its square top corners don't poke out of the head.
-  ctx.save();
-  ctx.beginPath();
-  ctx.ellipse(cx, cy + 4, HEAD_RX + 8, HEAD_RY + 6, 0, 0, TAU);
-  ctx.clip();
-  ctx.fillStyle = HAIR_COLOR;
-  ctx.beginPath();
-  ctx.moveTo(cx - HEAD_RX,     cy - HEAD_RY * 0.45);
-  ctx.quadraticCurveTo(cx - HEAD_RX * 0.5, cy - HEAD_RY * 1.05, cx - HEAD_RX * 0.05, cy - HEAD_RY * 0.4);
-  ctx.quadraticCurveTo(cx + HEAD_RX * 0.4, cy - HEAD_RY * 0.10, cx + HEAD_RX * 0.95, cy - HEAD_RY * 0.30);
-  ctx.lineTo(cx + HEAD_RX,     cy - HEAD_RY);
-  ctx.lineTo(cx - HEAD_RX,     cy - HEAD_RY);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-
-  // Hair highlight stroke for a glossy look
-  ctx.strokeStyle = HAIR_HIGHLIGHT;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(cx - HEAD_RX * 0.55, cy - HEAD_RY * 0.55);
-  ctx.quadraticCurveTo(cx - HEAD_RX * 0.1, cy - HEAD_RY * 0.85, cx + HEAD_RX * 0.55, cy - HEAD_RY * 0.55);
   ctx.stroke();
-
-  // Eyes
-  const eyeDx = HEAD_RX * 0.42;
-  const eyeY = cy + HEAD_RY * 0.05;
-  drawEye(ctx, cx - eyeDx, eyeY, mood, time);
-  drawEye(ctx, cx + eyeDx, eyeY, mood, time);
-
-  // Brows
-  ctx.strokeStyle = BROW_COLOR;
-  ctx.lineWidth = 2.5;
-  ctx.lineCap = 'round';
-  const browY = eyeY - 14;
-  const browDx = 8;
-  const browTilt = mood === 'sad' ? 4 : (mood === 'happy' ? -2 : 0);
-  ctx.beginPath();
-  ctx.moveTo(cx - eyeDx - browDx, browY + browTilt);
-  ctx.lineTo(cx - eyeDx + browDx, browY - browTilt);
-  ctx.moveTo(cx + eyeDx - browDx, browY - browTilt);
-  ctx.lineTo(cx + eyeDx + browDx, browY + browTilt);
-  ctx.stroke();
-
-  // Blush
-  ctx.fillStyle = BLUSH_COLOR;
-  for (const dir of [-1, 1]) {
-    ctx.beginPath();
-    ctx.ellipse(cx + dir * HEAD_RX * 0.55, cy + HEAD_RY * 0.32, 7, 4, 0, 0, TAU);
-    ctx.fill();
-  }
-
-  drawMouth(ctx, cx, cy + HEAD_RY * 0.55, mood);
 }
 
-function drawEye(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  mood: Mood,
-  time: number,
-): void {
-  const blinking = (time % BLINK_PERIOD_S) < BLINK_DURATION_S;
+/** Back hair: twin tails + the cap behind the skull. Drawn before the body
+ *  so the tails fall behind the shoulders. (cx, cy) is the head center. */
+function drawBackHair(ctx: CanvasRenderingContext2D, cx: number, cy: number, time: number): void {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.strokeStyle = HAIR_OUTLINE;
+  ctx.lineWidth = CHARACTER_OUTLINE_W;
+  ctx.lineJoin = 'round';
+  // The two tails sway slightly out of phase so they don't move as one piece.
+  drawTail(ctx, -1, Math.sin(time * TAIL_SWAY_SPEED) * TAIL_SWAY_AMPL);
+  drawTail(ctx, 1, Math.sin(time * TAIL_SWAY_SPEED + 1.3) * TAIL_SWAY_AMPL);
+  ctx.fillStyle = HAIR_COLOR;
+  ctx.beginPath();
+  ctx.ellipse(0, -5, HEAD_RX + 5, HEAD_RY + 7, 0, 0, TAU);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+// The iris gradient is defined in eye-local coordinates (the eye is drawn at
+// the origin after a translate), so one gradient serves both eyes forever.
+let irisGradient: CanvasGradient | null = null;
+
+function irisFill(ctx: CanvasRenderingContext2D): CanvasGradient {
+  if (!irisGradient) {
+    irisGradient = ctx.createLinearGradient(0, -EYE_RY, 0, EYE_RY);
+    irisGradient.addColorStop(0, EYE_IRIS_DARK);
+    irisGradient.addColorStop(0.55, EYE_IRIS);
+    irisGradient.addColorStop(1, EYE_HIGHLIGHT);
+  }
+  return irisGradient;
+}
+
+/** One eye at the origin. `dir` (-1 left / +1 right) puts the lash flick on
+ *  the outer corner. */
+function drawEye(ctx: CanvasRenderingContext2D, dir: number, mood: Mood, blinking: boolean): void {
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = LASH_COLOR;
 
   if (mood === 'happy') {
-    // "^ ^" smiling eyes
-    ctx.strokeStyle = EYE_PUPIL;
-    ctx.lineWidth = 2.5;
-    ctx.lineCap = 'round';
+    // "∩ ∩" smiling eyes
+    ctx.lineWidth = 3.4;
     ctx.beginPath();
-    ctx.moveTo(cx - 6, cy + 2);
-    ctx.quadraticCurveTo(cx, cy - 6, cx + 6, cy + 2);
+    ctx.moveTo(-EYE_RX + 1, 4);
+    ctx.quadraticCurveTo(0, -EYE_RY + 2, EYE_RX - 1, 4);
     ctx.stroke();
     return;
   }
   if (mood === 'sleep' || blinking) {
-    ctx.strokeStyle = EYE_PUPIL;
-    ctx.lineWidth = 2;
-    ctx.lineCap = 'round';
+    // Closed lid with a lash flick
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(cx - 6, cy);
-    ctx.quadraticCurveTo(cx, cy + 4, cx + 6, cy);
+    ctx.moveTo(-EYE_RX + 1, 2);
+    ctx.quadraticCurveTo(0, 9, EYE_RX - 1, 2);
+    ctx.stroke();
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(dir * (EYE_RX - 1), 2);
+    ctx.lineTo(dir * (EYE_RX + 4), 0);
     ctx.stroke();
     return;
   }
@@ -248,61 +266,198 @@ function drawEye(
   // White
   ctx.fillStyle = EYE_WHITE;
   ctx.beginPath();
-  ctx.ellipse(cx, cy, 7, 9, 0, 0, TAU);
+  ctx.ellipse(0, 0, EYE_RX, EYE_RY, 0, 0, TAU);
   ctx.fill();
-  // Iris
-  ctx.fillStyle = EYE_IRIS;
+  // Iris: dark at the top (shadow of the lid) fading to a bright bottom
+  ctx.fillStyle = irisFill(ctx);
   ctx.beginPath();
-  ctx.ellipse(cx, cy + 1, 5, 7, 0, 0, TAU);
+  ctx.ellipse(0, 1, EYE_RX - 1.5, EYE_RY - 1.5, 0, 0, TAU);
   ctx.fill();
   // Pupil
   ctx.fillStyle = EYE_PUPIL;
   ctx.beginPath();
-  ctx.ellipse(cx, cy + 1, 2.4, 4, 0, 0, TAU);
+  ctx.ellipse(0, 1, EYE_RX * 0.36, EYE_RY * 0.42, 0, 0, TAU);
   ctx.fill();
-  // Highlight
-  ctx.fillStyle = EYE_HIGHLIGHT;
+  // Reflected glow along the lower iris
+  ctx.fillStyle = EYE_IRIS_GLOW;
   ctx.beginPath();
-  ctx.arc(cx - 2, cy - 2, 1.7, 0, TAU);
+  ctx.ellipse(0, EYE_RY * 0.58, EYE_RX * 0.5, EYE_RY * 0.2, 0, 0, TAU);
   ctx.fill();
-  // Outline (eye liner)
-  ctx.strokeStyle = EYE_PUPIL;
-  ctx.lineWidth = 1.5;
+  // Two highlights: a big one up-left, a small one down-right
+  ctx.fillStyle = EYE_WHITE;
   ctx.beginPath();
-  ctx.ellipse(cx, cy, 7, 9, 0, 0, TAU);
+  ctx.arc(-EYE_RX * 0.35, -EYE_RY * 0.38, EYE_RX * 0.33, 0, TAU);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(EYE_RX * 0.38, EYE_RY * 0.3, EYE_RX * 0.16, 0, TAU);
+  ctx.fill();
+
+  // Upper lash line hugging the top of the eye, with a small outer flick.
+  // Kept thinner than the eye is wide: a heavy bar here reads as a frown.
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(-EYE_RX * 0.92, -EYE_RY * 0.55);
+  ctx.quadraticCurveTo(0, -EYE_RY - 3.5, EYE_RX * 0.92, -EYE_RY * 0.55);
+  ctx.stroke();
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(dir * EYE_RX * 0.92, -EYE_RY * 0.55);
+  ctx.lineTo(dir * (EYE_RX + 3.5), -EYE_RY * 0.62);
+  ctx.stroke();
+  // Faint lower lid
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(-EYE_RX * 0.6, EYE_RY - 0.5);
+  ctx.quadraticCurveTo(0, EYE_RY + 1.5, EYE_RX * 0.6, EYE_RY - 0.5);
   ctx.stroke();
 }
 
-function drawMouth(
+function drawMouth(ctx: CanvasRenderingContext2D, mood: Mood): void {
+  ctx.strokeStyle = MOUTH_COLOR;
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  if (mood === 'happy') {
+    // Open smile with a lighter tongue
+    ctx.moveTo(-8, MOUTH_DY - 3);
+    ctx.quadraticCurveTo(0, MOUTH_DY + 12, 8, MOUTH_DY - 3);
+    ctx.closePath();
+    ctx.fillStyle = MOUTH_COLOR;
+    ctx.fill();
+    ctx.fillStyle = MOUTH_INNER_COLOR;
+    ctx.beginPath();
+    ctx.ellipse(0, MOUTH_DY + 3, 3.5, 2.2, 0, 0, TAU);
+    ctx.fill();
+  } else if (mood === 'sad') {
+    // Wobbly frown
+    ctx.moveTo(-6, MOUTH_DY + 3);
+    ctx.quadraticCurveTo(-3, MOUTH_DY - 2, 0, MOUTH_DY + 1);
+    ctx.quadraticCurveTo(3, MOUTH_DY - 2, 6, MOUTH_DY + 3);
+    ctx.stroke();
+  } else if (mood === 'sleep') {
+    ctx.ellipse(0, MOUTH_DY + 1, 2.5, 3, 0, 0, TAU);
+    ctx.stroke();
+  } else {
+    // Small soft smile
+    ctx.moveTo(-5, MOUTH_DY - 1);
+    ctx.quadraticCurveTo(0, MOUTH_DY + 4, 5, MOUTH_DY - 1);
+    ctx.stroke();
+  }
+}
+
+/** Face, fringe and ribbons, centered on (cx, cy). */
+function drawHead(
   ctx: CanvasRenderingContext2D,
   cx: number,
   cy: number,
   mood: Mood,
+  time: number,
 ): void {
-  ctx.strokeStyle = MOUTH_COLOR;
-  ctx.lineWidth = 2.5;
+  const rx = HEAD_RX;
+  const ry = HEAD_RY;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.lineJoin = 'round';
+
+  // Face: round skull narrowing to a soft chin
+  ctx.beginPath();
+  ctx.moveTo(-rx, -4);
+  ctx.bezierCurveTo(-rx, -ry * 1.08, rx, -ry * 1.08, rx, -4);
+  ctx.bezierCurveTo(rx, ry * 0.62, rx * 0.5, ry, 0, ry);
+  ctx.bezierCurveTo(-rx * 0.5, ry, -rx, ry * 0.62, -rx, -4);
+  ctx.closePath();
+  ctx.fillStyle = SKIN_COLOR;
+  ctx.fill();
+  ctx.strokeStyle = CHARACTER_OUTLINE;
+  ctx.lineWidth = CHARACTER_OUTLINE_W;
+  ctx.stroke();
+
+  // Blush under the eyes
+  ctx.fillStyle = BLUSH_COLOR;
+  for (const dir of [-1, 1]) {
+    ctx.beginPath();
+    ctx.ellipse(dir * BLUSH_DX, BLUSH_DY, 8, 4.5, 0, 0, TAU);
+    ctx.fill();
+  }
+
+  // Eyes
+  const blinking = (time % BLINK_PERIOD_S) < BLINK_DURATION_S;
+  for (const dir of [-1, 1]) {
+    ctx.save();
+    ctx.translate(dir * EYE_DX, EYE_DY);
+    drawEye(ctx, dir, mood, blinking);
+    ctx.restore();
+  }
+  if (mood === 'sad') {
+    // A tear at the outer corner of the right eye
+    ctx.fillStyle = TEAR_COLOR;
+    ctx.beginPath();
+    ctx.moveTo(EYE_DX + EYE_RX, EYE_DY + EYE_RY - 2);
+    ctx.quadraticCurveTo(EYE_DX + EYE_RX + 5, EYE_DY + EYE_RY + 8, EYE_DX + EYE_RX, EYE_DY + EYE_RY + 9);
+    ctx.quadraticCurveTo(EYE_DX + EYE_RX - 5, EYE_DY + EYE_RY + 8, EYE_DX + EYE_RX, EYE_DY + EYE_RY - 2);
+    ctx.fill();
+  }
+
+  drawMouth(ctx, mood);
+
+  // Fringe: hair over the forehead with three scalloped locks and two side
+  // locks framing the cheeks.
+  ctx.beginPath();
+  ctx.moveTo(-rx - 4, -6);
+  ctx.bezierCurveTo(-rx - 7, -ry - 16, rx + 7, -ry - 16, rx + 4, -6);
+  ctx.quadraticCurveTo(rx + 3, 20, rx - 5, 32);          // right side lock
+  ctx.quadraticCurveTo(rx - 10, 6, rx - 13, -16);
+  ctx.quadraticCurveTo(rx - 15, -8, 21, -11);             // right fringe lock
+  ctx.quadraticCurveTo(15, -14, 13, -23);
+  ctx.quadraticCurveTo(11, -9, 1, -9);                    // middle fringe lock
+  ctx.quadraticCurveTo(-6, -13, -8, -23);
+  ctx.quadraticCurveTo(-11, -10, -20, -11);               // left fringe lock
+  ctx.quadraticCurveTo(-rx + 16, -13, -rx + 13, -16);
+  ctx.quadraticCurveTo(-rx + 10, 8, -rx + 5, 32);         // left side lock
+  ctx.quadraticCurveTo(-rx - 3, 20, -rx - 4, -6);
+  ctx.closePath();
+  ctx.fillStyle = HAIR_COLOR;
+  ctx.fill();
+  ctx.strokeStyle = HAIR_OUTLINE;
+  ctx.stroke();
+
+  // Glossy shine band across the crown
+  ctx.strokeStyle = HAIR_HIGHLIGHT;
+  ctx.lineWidth = 5;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  if (mood === 'happy') {
-    // open smile (filled)
-    ctx.fillStyle = MOUTH_COLOR;
-    ctx.moveTo(cx - 9, cy - 1);
-    ctx.quadraticCurveTo(cx, cy + 13, cx + 9, cy - 1);
-    ctx.closePath();
-    ctx.fill();
-  } else if (mood === 'sad') {
-    ctx.moveTo(cx - 6, cy + 3);
-    ctx.quadraticCurveTo(cx, cy - 3, cx + 6, cy + 3);
-    ctx.stroke();
-  } else if (mood === 'sleep') {
-    ctx.moveTo(cx - 4, cy);
-    ctx.lineTo(cx + 4, cy);
-    ctx.stroke();
-  } else {
-    ctx.moveTo(cx - 5, cy);
-    ctx.quadraticCurveTo(cx, cy + 4, cx + 5, cy);
-    ctx.stroke();
+  ctx.moveTo(-rx * 0.62, -ry * 0.72);
+  ctx.quadraticCurveTo(0, -ry * 1.02, rx * 0.62, -ry * 0.72);
+  ctx.stroke();
+
+  // Ahoge — the little stray lock on top
+  ctx.fillStyle = HAIR_COLOR;
+  ctx.strokeStyle = HAIR_OUTLINE;
+  ctx.lineWidth = CHARACTER_OUTLINE_W;
+  ctx.beginPath();
+  ctx.moveTo(-2, -ry - 9);
+  ctx.quadraticCurveTo(8, -ry - 30, 20, -ry - 16);
+  ctx.quadraticCurveTo(9, -ry - 19, 5, -ry - 8);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Brows (drawn over the fringe so they stay readable)
+  ctx.strokeStyle = BROW_COLOR;
+  ctx.lineWidth = 2;
+  const tilt = mood === 'sad' ? 4 : mood === 'happy' ? -1 : 0;
+  ctx.beginPath();
+  for (const dir of [-1, 1]) {
+    // Gentle arch, inner end slightly higher for a kind expression.
+    ctx.moveTo(dir * (EYE_DX - 7), BROW_DY - 1 - tilt);
+    ctx.quadraticCurveTo(dir * EYE_DX, BROW_DY - 3, dir * (EYE_DX + 8), BROW_DY + 1 + tilt);
   }
+  ctx.stroke();
+
+  // Ribbons where the twin tails are tied
+  drawBow(ctx, -rx - 2, -18, 10);
+  drawBow(ctx, rx + 2, -18, 10);
+  ctx.restore();
 }
 
 /** Legs, socks and shoes. `groundY` is the sole line. */
@@ -320,9 +475,9 @@ function drawLegs(ctx: CanvasRenderingContext2D, originX: number, groundY: numbe
     ctx.fillStyle = SKIN_COLOR;
     ctx.fillRect(cx - LEG_W / 2, legTop, LEG_W, legH);
     ctx.fillStyle = SOCK_COLOR;
-    ctx.fillRect(cx - LEG_W / 2, legTop + legH / 2, LEG_W, legH / 2);
+    ctx.fillRect(cx - LEG_W / 2, legTop + legH * 0.55, LEG_W, legH * 0.45);
     ctx.strokeRect(cx - LEG_W / 2, legTop, LEG_W, legH);
-    // Shoe, toes pointing outward
+    // Loafer, toes pointing outward
     ctx.fillStyle = SHOE_COLOR;
     ctx.beginPath();
     ctx.ellipse(cx + dir * (SHOE_W - LEG_W) / 2, groundY - SHOE_H / 2, SHOE_W / 2, SHOE_H / 2, 0, 0, TAU);
@@ -331,63 +486,118 @@ function drawLegs(ctx: CanvasRenderingContext2D, originX: number, groundY: numbe
   }
 }
 
+/** Sailor uniform: pleated skirt, tapered blouse, collar and ribbon bow. */
 function drawBody(ctx: CanvasRenderingContext2D, originX: number, originY: number): void {
-  const x = originX - BODY_W / 2;
+  const half = BODY_W / 2;
   const y = originY + BODY_TOP_DY;
   const hemY = y + BODY_H;
-
-  // Pleated skirt (trapezoid flaring out below the shirt)
-  ctx.fillStyle = SKIRT_COLOR;
+  const waist = half - BODY_TAPER;
+  ctx.lineJoin = 'round';
   ctx.strokeStyle = CHARACTER_OUTLINE;
   ctx.lineWidth = CHARACTER_OUTLINE_W;
-  ctx.beginPath();
-  ctx.moveTo(x, hemY - 4);
-  ctx.lineTo(x + BODY_W, hemY - 4);
-  ctx.lineTo(x + BODY_W + SKIRT_FLARE, hemY + SKIRT_H);
-  ctx.lineTo(x - SKIRT_FLARE, hemY + SKIRT_H);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
 
-  // Shirt (rounded shoulders)
-  ctx.fillStyle = BODY_COLOR;
+  // Pleated skirt (trapezoid flaring out below the blouse)
+  const skirtTop = hemY - 4;
+  const skirtBottom = hemY + SKIRT_H;
+  ctx.fillStyle = SKIRT_COLOR;
   ctx.beginPath();
-  ctx.moveTo(x + BODY_CORNER, y);
-  ctx.lineTo(x + BODY_W - BODY_CORNER, y);
-  ctx.quadraticCurveTo(x + BODY_W, y, x + BODY_W, y + BODY_CORNER);
-  ctx.lineTo(x + BODY_W, hemY);
-  ctx.lineTo(x, hemY);
-  ctx.lineTo(x, y + BODY_CORNER);
-  ctx.quadraticCurveTo(x, y, x + BODY_CORNER, y);
+  ctx.moveTo(originX - waist, skirtTop);
+  ctx.lineTo(originX + waist, skirtTop);
+  ctx.lineTo(originX + waist + SKIRT_FLARE, skirtBottom);
+  ctx.lineTo(originX - waist - SKIRT_FLARE, skirtBottom);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  // Soft shade down the right edge for a little volume
-  ctx.fillStyle = BODY_SHADE;
-  ctx.fillRect(x + BODY_W - 10, y + BODY_CORNER, 8, BODY_H - BODY_CORNER - 2);
+  // Pleats fan out from the waist to the hem
+  ctx.save();
+  ctx.strokeStyle = SKIRT_PLEAT_COLOR;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (let i = 1; i < SKIRT_PLEATS; i++) {
+    const t = i / SKIRT_PLEATS - 0.5; // -0.5 … 0.5 across the skirt
+    ctx.moveTo(originX + t * 2 * waist, skirtTop + 3);
+    ctx.lineTo(originX + t * 2 * (waist + SKIRT_FLARE), skirtBottom - 1);
+  }
+  ctx.stroke();
+  ctx.restore();
 
   // Neck
   ctx.fillStyle = SKIN_SHADE;
-  ctx.fillRect(originX - 8, y - 6, 16, 10);
+  ctx.fillRect(originX - 6, y - 8, 12, 12);
 
-  // Sailor collar V
+  // Blouse: rounded shoulders tapering to the waist
+  ctx.fillStyle = BODY_COLOR;
+  ctx.beginPath();
+  ctx.moveTo(originX - half + 8, y);
+  ctx.lineTo(originX + half - 8, y);
+  ctx.quadraticCurveTo(originX + half, y, originX + half, y + 8);
+  ctx.lineTo(originX + waist, hemY);
+  ctx.lineTo(originX - waist, hemY);
+  ctx.lineTo(originX - half, y + 8);
+  ctx.quadraticCurveTo(originX - half, y, originX - half + 8, y);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // Soft shade down one side for a little volume
+  ctx.fillStyle = BODY_SHADE;
+  ctx.beginPath();
+  ctx.moveTo(originX + half - 7, y + 10);
+  ctx.lineTo(originX + half - 1, y + 10);
+  ctx.lineTo(originX + waist - 1, hemY - 1);
+  ctx.lineTo(originX + waist - 7, hemY - 1);
+  ctx.closePath();
+  ctx.fill();
+
+  // Sailor collar: a wide navy V with a white stripe
   ctx.fillStyle = COLLAR_COLOR;
   ctx.beginPath();
-  ctx.moveTo(originX - 18, y);
-  ctx.lineTo(originX, y + 24);
-  ctx.lineTo(originX + 18, y);
+  ctx.moveTo(originX - half + 2, y);
+  ctx.lineTo(originX + half - 2, y);
+  ctx.lineTo(originX, y + 28);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.save();
+  ctx.strokeStyle = COLLAR_STRIPE_COLOR;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(originX - half + 8, y + 3);
+  ctx.lineTo(originX, y + 22);
+  ctx.lineTo(originX + half - 8, y + 3);
+  ctx.stroke();
+  ctx.restore();
+  // Skin in the neckline
+  ctx.fillStyle = SKIN_COLOR;
+  ctx.beginPath();
+  ctx.moveTo(originX - 8, y);
+  ctx.lineTo(originX + 8, y);
+  ctx.lineTo(originX, y + 11);
   ctx.closePath();
   ctx.fill();
 
-  // Ribbon under the collar
-  ctx.fillStyle = TIE_COLOR;
+  // Ribbon bow at the point of the collar, with two short tails
+  ctx.fillStyle = RIBBON_COLOR;
   ctx.beginPath();
-  ctx.moveTo(originX - 10, y + 20);
-  ctx.lineTo(originX + 10, y + 20);
-  ctx.lineTo(originX + 5, y + 36);
-  ctx.lineTo(originX - 5, y + 36);
+  ctx.moveTo(originX, y + 28);
+  ctx.lineTo(originX - 6, y + 42);
+  ctx.lineTo(originX - 1, y + 40);
+  ctx.lineTo(originX, y + 30);
+  ctx.lineTo(originX + 1, y + 40);
+  ctx.lineTo(originX + 6, y + 42);
   ctx.closePath();
   ctx.fill();
+  drawBow(ctx, originX, y + 28, 9);
+}
+
+/** Puffy short sleeve capping a shoulder (drawn under the arm). */
+function drawSleeve(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+  ctx.fillStyle = BODY_COLOR;
+  ctx.strokeStyle = CHARACTER_OUTLINE;
+  ctx.lineWidth = CHARACTER_OUTLINE_W;
+  ctx.beginPath();
+  ctx.arc(x, y, ARM_WIDTH * 0.95, 0, TAU);
+  ctx.fill();
+  ctx.stroke();
 }
 
 /**
@@ -422,11 +632,16 @@ export function drawCharacter(
 
   // Only a hop lifts the feet; the idle bob is a breath of the upper body.
   const feetLift = mood === 'happy' ? lift : 0;
+  const y = originY + lift;
+  drawBackHair(ctx, originX, y + HEAD_DY, time);
   drawLegs(ctx, originX, groundY + feetLift);
 
-  const y = originY + lift;
   drawBody(ctx, originX, y);
   drawHead(ctx, originX, y + HEAD_DY, mood, time);
-  drawArmAndFlag(ctx, originX - SHOULDER_DX, y + SHOULDER_DY, arms.blue,  'blue',  time);
-  drawArmAndFlag(ctx, originX + SHOULDER_DX, y + SHOULDER_DY, arms.white, 'white', time);
+  for (const side of ['blue', 'white'] as const) {
+    const shoulderX = originX + (side === 'blue' ? -SHOULDER_DX : SHOULDER_DX);
+    drawArmAndFlag(ctx, shoulderX, y + SHOULDER_DY, arms[side], side, time);
+    // The sleeve goes on last so it hides the arm's round end cap.
+    drawSleeve(ctx, shoulderX, y + SHOULDER_DY);
+  }
 }
