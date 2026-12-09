@@ -2,7 +2,8 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#58b7f2" />
   <title>청기백기</title>
   <style>
     html, body {
@@ -13,12 +14,26 @@
       overscroll-behavior: none;
       overflow: hidden;
       -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    /* Keep the canvas clear of the punch-hole camera / gesture bar on both
+       Galaxy Fold screens; the body colour fills the inset strips. */
+    body {
+      box-sizing: border-box;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right)
+               env(safe-area-inset-bottom) env(safe-area-inset-left);
     }
     #game {
       display: block;
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100%;
       touch-action: none;
+    }
+    /* 100% of a mobile browser's layout viewport hides under the URL bar;
+       the dynamic viewport unit tracks the visible area instead. */
+    @supports (height: 100dvh) {
+      html, body { height: 100dvh; }
     }
   </style>
 </head>

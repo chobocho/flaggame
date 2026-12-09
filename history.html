@@ -18,6 +18,20 @@
   <h1>🚩 청기백기 게임 — 작업 이력</h1>
 
   <article>
+    <h2>전면 개선 — gamemaker 에셋 적용 (Phase 17–21)</h2>
+    <time datetime="2026-12-09">2026-12-09</time>
+    <ul>
+      <li><strong>에셋:</strong> <code>scripts/make_assets.py</code>로 gamemaker 저장소에서 들판 배경 2종, 도트 아이콘 9종, 효과음 9종, BGM 1곡을 생성해 <code>src/assets/</code>에 추가. 릴리스는 여전히 단일 <code>index.html</code>(약 1.1MB, 대부분 BGM WAV).</li>
+      <li><strong>사운드:</strong> Web Audio 효과음·BGM 루프, 음소거(버튼/<code>M</code>, localStorage 보존), 일시 정지 시 BGM 덕킹.</li>
+      <li><strong>규칙:</strong> 상태 기계를 tick 구동 FSM으로 재작성. "준비…" 리드인, 레벨(5라운드마다), 최대 콤보, 게임오버 입력 잠금(0.9초), 탭 이탈 자동 일시 정지, 실패 시 진동.</li>
+      <li><strong>화면:</strong> 타이틀 화면, 낮→해 질 녘 배경 전환, 아이콘 HUD, 색상 자막(글자 수에 맞춰 자동 축소), 스프링 팔 애니메이션, 캐릭터 다리·그림자·표정, 색종이/점수 팝업/실패 플래시, 신기록 결과 화면.</li>
+      <li><strong>버그 수정:</strong> 자막 패널과 우상단 아이콘 버튼이 겹치던 문제, 시작 화면 단축키 안내가 캐릭터를 덮던 문제, 시작/게임오버 화면에서 (보이지 않는) 깃발 버튼 자리를 누르면 시작되지 않던 문제, 키 반복 입력으로 토글이 깜빡이던 문제.</li>
+      <li><strong>폴드7:</strong> 레이아웃을 <code>computeLayout</code>로 일원화하고 접힌/펼친 화면 겹침 테스트 추가. safe-area·<code>dvh</code> 대응.</li>
+      <li><strong>테스트:</strong> 29건 → 93건 (StateManager, uiLayout, flagMotion, Settings, level, assets). Playwright로 두 화면에서 터치 20라운드 E2E 확인.</li>
+    </ul>
+  </article>
+
+  <article>
     <h2>최고 점수 기능 코드리뷰 및 수정</h2>
     <time datetime="2026-07-03">2026-07-03</time>
     <ul>

@@ -1,15 +1,14 @@
-import { KEY_BINDINGS } from '../constants';
+import { KEY_BINDINGS, KEY_HELP, KEY_MUTE, KEY_PAUSE } from '../constants';
 import type { FlagSide, FlagPos } from '../types';
 
 export interface InputHandlers {
-  /** Called for every keydown — used to wake the game from IDLE/GAME_OVER. */
+  /** Called for every other keydown — used to start / restart / close help. */
   onAnyKey: (code: string) => void;
   /** Called when a Q/A/P/L binding fires. */
   onFlagKey: (side: FlagSide, pos: FlagPos) => void;
-  /** F1 or the on-screen ❓ button. */
   onHelpToggle: () => void;
-  /** ESC key or the on-screen pause button. */
   onPauseToggle: () => void;
+  onMuteToggle: () => void;
 }
 
 export class InputManager {
@@ -17,16 +16,23 @@ export class InputManager {
 
   constructor(private readonly handlers: InputHandlers) {
     this.listener = (e: KeyboardEvent) => {
-      if (e.code === 'F1') {
-        e.preventDefault();
-        this.handlers.onHelpToggle();
-        return;
+      // Held keys auto-repeat; a flag only needs the initial press, and
+      // repeating toggles (pause/mute/help) would flicker.
+      if (e.repeat) return;
+      switch (e.code) {
+        case KEY_HELP:
+          e.preventDefault(); // F1 would otherwise open the browser help
+          this.handlers.onHelpToggle();
+          return;
+        case KEY_PAUSE:
+          e.preventDefault();
+          this.handlers.onPauseToggle();
+          return;
+        case KEY_MUTE:
+          this.handlers.onMuteToggle();
+          return;
       }
-      if (e.code === 'Escape') {
-        e.preventDefault();
-        this.handlers.onPauseToggle();
-        return;
-      }
+      if (e.code === 'Space') e.preventDefault(); // no page scroll
       this.handlers.onAnyKey(e.code);
       const binding = KEY_BINDINGS[e.code];
       if (binding) this.handlers.onFlagKey(binding.side, binding.pos);

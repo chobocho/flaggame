@@ -1,22 +1,15 @@
-import {
-  TTS_LANG,
-  TTS_RATE,
-  TTS_PITCH,
-  TTS_FEMALE_HINTS,
-  TTS_FALLBACK_MS_PER_CHAR,
-  TTS_FALLBACK_MIN_MS,
-} from '../constants';
+import { TTS_LANG, TTS_RATE, TTS_PITCH, TTS_FEMALE_HINTS } from '../constants';
 
 /**
  * Wraps window.speechSynthesis. Picks a Korean (ko-KR) voice, preferring
- * voices whose name suggests a female speaker. If no Korean voice is
- * available (CI, headless, voice pack missing), speak() still returns a
- * Promise that resolves after a length-proportional fallback delay so the
- * game loop is not blocked.
+ * voices whose name suggests a female speaker. The game never waits on
+ * speech (the round timer runs in parallel and the command is always shown
+ * as a subtitle), so a missing voice pack or a muted game is harmless.
  */
 export class VoiceManager {
   private voice: SpeechSynthesisVoice | null = null;
   private readonly synth: SpeechSynthesis | null;
+  private muted = false;
 
   constructor() {
     this.synth = typeof window !== 'undefined' && 'speechSynthesis' in window
@@ -31,12 +24,7 @@ export class VoiceManager {
 
   private refreshVoice(): void {
     if (!this.synth) return;
-    const all = this.synth.getVoices();
-    const korean = all.filter(v => v.lang?.toLowerCase().startsWith('ko'));
-    if (korean.length === 0) {
-      this.voice = null;
-      return;
-    }
+    const korean = this.synth.getVoices().filter(v => v.lang?.toLowerCase().startsWith('ko'));
     const female = korean.find(v => {
       const name = v.name.toLowerCase();
       return TTS_FEMALE_HINTS.some(h => name.includes(h));
@@ -44,32 +32,25 @@ export class VoiceManager {
     this.voice = female ?? korean[0] ?? null;
   }
 
-  /** Speak text at an optional rate (defaults to TTS_RATE); resolves once playback ends. */
-  speak(text: string, rate: number = TTS_RATE): Promise<void> {
-    if (!this.synth) {
-      return this.fallback(text, rate);
+  setMuted(muted: boolean): void {
+    this.muted = muted;
+    if (muted) this.cancel();
+  }
+
+  /** Speak text at an optional rate (defaults to TTS_RATE). Fire-and-forget. */
+  speak(text: string, rate: number = TTS_RATE): void {
+    if (!this.synth || this.muted) return;
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = TTS_LANG;
+    utter.rate = rate;
+    utter.pitch = TTS_PITCH;
+    if (this.voice) utter.voice = this.voice;
+    try {
+      this.synth.cancel();
+      this.synth.speak(utter);
+    } catch {
+      // Speech is best-effort; the subtitle carries the command regardless.
     }
-    return new Promise<void>(resolve => {
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = TTS_LANG;
-      utter.rate = rate;
-      utter.pitch = TTS_PITCH;
-      if (this.voice) utter.voice = this.voice;
-      let done = false;
-      const finish = () => {
-        if (done) return;
-        done = true;
-        resolve();
-      };
-      utter.onend = finish;
-      utter.onerror = finish;
-      try {
-        this.synth!.cancel();
-        this.synth!.speak(utter);
-      } catch {
-        this.fallback(text, rate).then(finish);
-      }
-    });
   }
 
   cancel(): void {
@@ -82,11 +63,5 @@ export class VoiceManager {
 
   resume(): void {
     this.synth?.resume();
-  }
-
-  private fallback(text: string, rate: number): Promise<void> {
-    const perChar = TTS_FALLBACK_MS_PER_CHAR / Math.max(0.1, rate);
-    const ms = Math.max(TTS_FALLBACK_MIN_MS / Math.max(0.1, rate), text.length * perChar);
-    return new Promise(r => setTimeout(r, ms));
   }
 }
