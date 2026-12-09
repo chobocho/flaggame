@@ -1,30 +1,17 @@
 import type { ViewportTransform } from '../util/canvas';
-import { computeUiButtons, hitTest } from '../render/uiLayout';
-import type { FlagSide, FlagPos } from '../types';
+import { computeLayout, hitTarget, type UiTarget } from '../render/uiLayout';
 
-export interface PointerHandlers {
-  /** Tap anywhere outside any UI button — used to start/restart the game and close help. */
-  onTapBackground: () => void;
-  onFlagButton: (side: FlagSide, pos: FlagPos) => void;
-  onHelpToggle: () => void;
-  onPauseToggle: () => void;
-}
-
-/** Maps pointer/touch events to UI button hits in virtual viewport coordinates. */
+/** Maps pointer/touch presses to UI targets in virtual viewport coordinates.
+ *  Each finger fires its own pointerdown, so both flags can be pressed at
+ *  once on a touch screen. */
 export class PointerManager {
-  private readonly canvas: HTMLCanvasElement;
-  private readonly handlers: PointerHandlers;
-  private readonly getViewport: () => ViewportTransform;
   private readonly onPointerDown: (e: PointerEvent) => void;
 
   constructor(
-    canvas: HTMLCanvasElement,
-    getViewport: () => ViewportTransform,
-    handlers: PointerHandlers,
+    private readonly canvas: HTMLCanvasElement,
+    private readonly getViewport: () => ViewportTransform,
+    private readonly onTap: (target: UiTarget) => void,
   ) {
-    this.canvas = canvas;
-    this.handlers = handlers;
-    this.getViewport = getViewport;
     this.onPointerDown = (e: PointerEvent) => this.handlePointer(e);
     canvas.addEventListener('pointerdown', this.onPointerDown);
   }
@@ -36,31 +23,12 @@ export class PointerManager {
   private handlePointer(e: PointerEvent): void {
     e.preventDefault();
     const rect = this.canvas.getBoundingClientRect();
-    const cssX = e.clientX - rect.left;
-    const cssY = e.clientY - rect.top;
     const vp = this.getViewport();
-    // Canvas backing-store px = cssPx × dpr; virtual px = backing / scale.
-    const dpr = this.canvas.width / Math.max(1, rect.width);
-    const dpry = this.canvas.height / Math.max(1, rect.height);
-    const vx = (cssX * dpr) / vp.scale;
-    const vy = (cssY * dpry) / vp.scale;
-
-    const ui = computeUiButtons(vp.virtualWidth, vp.virtualHeight);
-
-    if (hitTest(ui.help, vx, vy)) {
-      this.handlers.onHelpToggle();
-      return;
-    }
-    if (hitTest(ui.pause, vx, vy)) {
-      this.handlers.onPauseToggle();
-      return;
-    }
-    for (const b of ui.flags) {
-      if (hitTest(b.rect, vx, vy)) {
-        this.handlers.onFlagButton(b.side, b.pos);
-        return;
-      }
-    }
-    this.handlers.onTapBackground();
+    // CSS px → backing-store px (× dpr) → virtual units (÷ scale).
+    const dprX = this.canvas.width / Math.max(1, rect.width);
+    const dprY = this.canvas.height / Math.max(1, rect.height);
+    const vx = ((e.clientX - rect.left) * dprX) / vp.scale;
+    const vy = ((e.clientY - rect.top) * dprY) / vp.scale;
+    this.onTap(hitTarget(computeLayout(vp.virtualWidth, vp.virtualHeight), vx, vy));
   }
 }

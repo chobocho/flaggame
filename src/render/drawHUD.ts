@@ -1,50 +1,46 @@
 import {
   TEXT_COLOR,
-  SUBTITLE_COLOR,
-  SUBTITLE_PANEL_BG,
-  SUBTITLE_PANEL_BORDER,
-  SUBTITLE_PANEL_TOP,
-  SUBTITLE_PANEL_H,
-  SUBTITLE_PANEL_MAX_W,
-  SUBTITLE_PANEL_MIN_SIDE_PAD,
-  SUBTITLE_FONT_SIZE,
-  HUD_EDGE_PAD,
-  HUD_FONT,
+  TEXT_MUTED_COLOR,
+  GOLD_COLOR,
+  PANEL_RADIUS,
+  HUD_GAP,
+  HUD_ROW_H,
+  HUD_PILL_PAD_X,
+  HUD_SCORE_LABEL,
+  HUD_LABEL_SIZE,
   HUD_SCORE_SIZE,
-  HUD_LIFE_SIZE,
-  HUD_LIFE_COLOR,
-  TIMER_BAR_TOP,
-  TIMER_BAR_W,
-  TIMER_BAR_H,
+  HUD_SCORE_MIN_W,
+  HUD_LEVEL_PREFIX,
+  HUD_LEVEL_SIZE,
+  HUD_LEVEL_COLOR,
+  ICON_BTN_ICON_RATIO,
+  ICON_BTN_BORDER_ACTIVE,
+  HEART_SIZE,
+  HEART_GAP,
+  HEART_LOST_ALPHA,
+  INITIAL_LIVES,
+  COMBO_MIN_SHOWN,
+  COMBO_SUFFIX,
+  COMBO_SIZE,
+  COMBO_COLOR,
+  HUD_EDGE_PAD,
+  SUBTITLE_FONT_SIZE,
+  SUBTITLE_FONT_MIN_SIZE,
+  SUBTITLE_TEXT_PAD_X,
+  SUBTITLE_COLOR,
+  SUBTITLE_BLUE_COLOR,
+  SUBTITLE_WHITE_COLOR,
+  SUBTITLE_BORDER,
+  READY_TEXT,
+  READY_COLOR,
+  TIMER_ICON_SIZE,
   TIMER_BAR_BG,
   TIMER_BAR_RAINBOW,
-  OUTCOME_SUCCESS_TEXT,
-  OUTCOME_FAIL_TEXT,
-  OUTCOME_FONT_SIZE,
-  OUTCOME_SUCCESS_COLOR,
-  OUTCOME_FAIL_COLOR,
-  OUTCOME_BOTTOM_OFFSET,
-  GAMEOVER_TITLE,
-  GAMEOVER_TITLE_SIZE,
-  GAMEOVER_TITLE_COLOR,
-  GAMEOVER_HINT,
-  GAMEOVER_HINT_SIZE,
-  START_PROMPT,
-  START_PROMPT_SIZE,
-  START_PROMPT_BOTTOM_OFFSET,
-  START_GUIDE_TITLE,
-  START_GUIDE_TITLE_SIZE,
-  START_GUIDE_LINE_SIZE,
-  START_GUIDE_LINE_GAP,
-  START_GUIDE_TOP_OFFSET_RATIO,
-  START_GUIDE_COLOR,
-  START_GUIDE_KEY_COLOR,
-  START_GUIDE_LINES,
-  ICON_BTN_BG,
-  ICON_BTN_BORDER,
-  ICON_BTN_BORDER_ACTIVE,
-  ICON_BTN_FONT_SIZE,
   FLAG_BTN_RADIUS,
+  FLAG_BTN_ARROW_SIZE,
+  FLAG_BTN_LABEL_SIZE,
+  FLAG_BTN_ARROW_DY,
+  FLAG_BTN_LABEL_DY,
   FLAG_BTN_BLUE_BG,
   FLAG_BTN_BLUE_BG_ACTIVE,
   FLAG_BTN_WHITE_BG,
@@ -52,432 +48,380 @@ import {
   FLAG_BTN_LABEL_BLUE,
   FLAG_BTN_LABEL_WHITE,
   FLAG_BTN_BORDER,
-  FLAG_BTN_LABEL_FONT_SIZE,
-  FLAG_BTN_KEY_FONT_SIZE,
-  HELP_OVERLAY_BG,
-  HELP_TITLE,
-  HELP_TITLE_SIZE,
-  HELP_LINE_SIZE,
-  HELP_LINE_GAP,
-  HELP_HINT,
-  HELP_HINT_SIZE,
-  HELP_HINT_COLOR,
-  PAUSE_OVERLAY_BG,
-  PAUSE_TITLE,
-  PAUSE_TITLE_SIZE,
-  PAUSE_TITLE_COLOR,
-  PAUSE_HINT,
-  PAUSE_HINT_SIZE,
-  PAUSE_HINT_COLOR,
-  HIGHSCORE_TITLE,
-  HIGHSCORE_TITLE_SIZE,
-  HIGHSCORE_TITLE_GAP,
-  HIGHSCORE_LINE_SIZE,
-  HIGHSCORE_LINE_GAP,
-  HIGHSCORE_PANEL_W,
-  HIGHSCORE_PANEL_PAD_X,
-  HIGHSCORE_PANEL_PAD_Y,
-  HIGHSCORE_PANEL_BG,
-  HIGHSCORE_PANEL_BORDER,
-  HIGHSCORE_PANEL_RADIUS,
-  HIGHSCORE_PANEL_TOP_CLEARANCE,
-  HIGHSCORE_PANEL_BOTTOM_CLEARANCE,
-  HIGHSCORE_SCORE_COL_DX,
-  HIGHSCORE_RANK_COLOR,
-  HIGHSCORE_SCORE_COLOR,
-  HIGHSCORE_DATE_COLOR,
-  HIGHSCORE_EMPTY_TEXT,
+  FLAG_BTN_BORDER_ACTIVE,
+  FLAG_BTN_BORDER_W,
+  FLAG_BTN_ACTIVE_SCALE,
+  FLAG_SIDE_LABEL,
+  OUTCOME_SUCCESS_TEXT,
+  OUTCOME_FAIL_TEXT,
+  OUTCOME_FONT_SIZE,
+  OUTCOME_SUCCESS_COLOR,
+  OUTCOME_FAIL_COLOR,
+  OUTCOME_POP_SCALE,
+  OUTCOME_POP_MS,
+  JUDGE_HOLD_MS,
+  LEVELUP_TEXT_PREFIX,
+  LEVELUP_FONT_SIZE,
+  LEVELUP_COLOR,
+  LEVELUP_BANNER_MS,
+  LEVELUP_ICON_SIZE,
+  TITLE_TEXT_BLUE,
+  TITLE_TEXT_WHITE,
+  TITLE_FONT_SIZE,
+  TITLE_CENTER_Y,
+  TITLE_BLUE_COLOR,
+  TITLE_WHITE_COLOR,
+  TITLE_TAGLINE,
+  TITLE_TAGLINE_SIZE,
+  TITLE_TAGLINE_DY,
+  TITLE_BEST_PREFIX,
+  TITLE_BEST_SIZE,
+  TITLE_BEST_DY,
+  TITLE_BEST_ICON_SIZE,
+  START_PROMPT,
+  START_PROMPT_SIZE,
+  START_PROMPT_BOTTOM_OFFSET,
+  START_HINT,
+  START_HINT_SIZE,
+  START_HINT_BOTTOM_OFFSET,
 } from '../constants';
 import type { GameState } from '../engine/StateManager';
-import type { FlagsState } from '../types';
-import type { ScoreEntry } from '../highscores/HighScores';
-import { computeUiButtons, type Rect, type UiButtons } from './uiLayout';
+import type { Command, FlagsState } from '../types';
+import type { IconName, Sprites } from './sprites';
+import type { Layout, Rect } from './uiLayout';
+import { blinkAlpha, font, outlinedText, panel, roundRect } from './draw';
+import { drawGameOverOverlay, drawHelpOverlay, drawPauseOverlay } from './drawOverlays';
+import type { RenderExtras } from './Renderer';
 
+/** Heads-up display for every phase, plus the modal overlays on top. */
 export function drawHUD(
   ctx: CanvasRenderingContext2D,
+  sprites: Sprites,
   state: GameState,
-  vw: number,
-  vh: number,
-  topScores: ReadonlyArray<ScoreEntry>,
+  layout: Layout,
+  time: number,
+  extras: RenderExtras,
 ): void {
-  const ui = computeUiButtons(vw, vh);
+  const { vw, vh } = layout;
+  const soundIcon: IconName = extras.muted ? 'sound_off' : 'sound_on';
 
   if (state.phase === 'IDLE') {
-    drawStartPrompt(ctx, vw, vh);
-    drawIconButton(ctx, ui.help, '❓', false);
-  } else {
-    drawScore(ctx, state.score);
-    drawLives(ctx, state.lives, vw);
-    if (state.command) drawSubtitle(ctx, state.command.text, vw);
-    if (state.phase === 'WAITING') drawTimerBar(ctx, state.timerMs, state.timerTotalMs, vw);
-    if (state.phase === 'JUDGING' && state.outcome) drawOutcome(ctx, state.outcome, vw, vh);
+    drawTitle(ctx, sprites, layout, time, extras.topScores[0]?.score ?? 0);
+  } else if (state.phase !== 'GAME_OVER') {
+    drawScorePill(ctx, layout, state.score, state.level);
+    drawLives(ctx, sprites, layout, state.lives);
+    drawCombo(ctx, layout, state.combo);
 
-    // Mobile/touch flag buttons. Hidden during GAME_OVER (only restart matters).
-    if (state.phase !== 'GAME_OVER') {
-      drawFlagButtons(ctx, ui, state.flags);
+    // While paused the command, timer and buttons are hidden: the pause
+    // overlay needs the space, and a paused player shouldn't get extra
+    // time to study the command.
+    if (!state.paused) {
+      if (state.phase === 'READY') drawSubtitleBox(ctx, layout, null);
+      else if (state.command) drawSubtitleBox(ctx, layout, state.command);
+      if (state.phase === 'WAITING') drawTimerBar(ctx, sprites, layout, state.timerMs, state.timerTotalMs);
+      drawFlagButtons(ctx, layout, state.flags);
+      // Bottom banner: the outcome wins over a lingering level-up notice.
+      if (state.phase === 'JUDGING' && state.outcome) drawOutcome(ctx, layout, state);
+      else if (state.levelUpMs > 0) drawLevelUp(ctx, sprites, layout, state);
     }
-
-    // Icon buttons (top-right). Pause hidden in GAME_OVER.
-    if (state.phase !== 'GAME_OVER') drawIconButton(ctx, ui.pause, state.paused ? '▶' : '⏸', state.paused);
-    drawIconButton(ctx, ui.help, '❓', state.helpOpen);
-
-    if (state.phase === 'GAME_OVER') drawGameOver(ctx, state.score, vw, vh);
-    if (state.paused) drawPauseOverlay(ctx, vw, vh);
   }
 
-  // High scores appear whenever gameplay is inactive.
-  if (state.phase === 'IDLE' || state.phase === 'GAME_OVER' || state.paused) {
-    drawHighScorePanel(ctx, vw, vh, topScores);
+  if (state.phase === 'GAME_OVER') drawGameOverOverlay(ctx, sprites, state, layout, time, extras);
+  if (state.paused) drawPauseOverlay(ctx, sprites, layout, extras);
+
+  // Icon buttons stay above the game-over / pause dimming so they remain usable.
+  drawIconButton(ctx, sprites, layout.sound, soundIcon, extras.muted);
+  if (state.phase !== 'IDLE' && state.phase !== 'GAME_OVER') {
+    drawIconButton(ctx, sprites, layout.pause, state.paused ? 'play' : 'pause', state.paused);
   }
+  drawIconButton(ctx, sprites, layout.help, 'help', state.helpOpen);
+
   if (state.helpOpen) drawHelpOverlay(ctx, vw, vh);
 }
 
-function drawStartPrompt(ctx: CanvasRenderingContext2D, vw: number, vh: number): void {
-  drawStartGuide(ctx, vw, vh);
-
-  ctx.fillStyle = TEXT_COLOR;
-  ctx.textAlign = 'center';
+function drawTitle(
+  ctx: CanvasRenderingContext2D,
+  sprites: Sprites,
+  layout: Layout,
+  time: number,
+  best: number,
+): void {
+  const cx = layout.vw / 2;
   ctx.textBaseline = 'middle';
-  ctx.font = `${START_PROMPT_SIZE}px ${HUD_FONT}`;
-  ctx.fillText(START_PROMPT, vw / 2, vh - START_PROMPT_BOTTOM_OFFSET);
-}
 
-function drawStartGuide(ctx: CanvasRenderingContext2D, vw: number, vh: number): void {
-  const top = vh * START_GUIDE_TOP_OFFSET_RATIO;
+  // "청기" (blue) + "백기" (white), split at the center line.
+  ctx.textAlign = 'right';
+  outlinedText(ctx, TITLE_TEXT_BLUE, cx, TITLE_CENTER_Y, TITLE_FONT_SIZE, TITLE_BLUE_COLOR);
+  ctx.textAlign = 'left';
+  outlinedText(ctx, TITLE_TEXT_WHITE, cx, TITLE_CENTER_Y, TITLE_FONT_SIZE, TITLE_WHITE_COLOR);
+
   ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = TEXT_COLOR;
-  ctx.font = `bold ${START_GUIDE_TITLE_SIZE}px ${HUD_FONT}`;
-  ctx.fillText(START_GUIDE_TITLE, vw / 2, top);
+  outlinedText(ctx, TITLE_TAGLINE, cx, TITLE_CENTER_Y + TITLE_TAGLINE_DY, TITLE_TAGLINE_SIZE, TEXT_COLOR);
 
-  ctx.font = `${START_GUIDE_LINE_SIZE}px ${HUD_FONT}`;
-  for (let i = 0; i < START_GUIDE_LINES.length; i++) {
-    const line = START_GUIDE_LINES[i]!;
-    const y = top + START_GUIDE_LINE_GAP * (i + 1) + 6;
-    const key = line[0];
-    const desc = line[1];
-    const keyText = `[${key}]`;
-    ctx.fillStyle = START_GUIDE_KEY_COLOR;
-    const keyWidth = ctx.measureText(keyText).width;
-    const descWidth = ctx.measureText(desc).width;
-    const gap = 12;
-    const totalW = keyWidth + gap + descWidth;
-    const startX = (vw - totalW) / 2;
+  if (best > 0) {
+    const text = TITLE_BEST_PREFIX + formatScore(best);
+    const y = TITLE_CENTER_Y + TITLE_BEST_DY;
+    ctx.font = font(TITLE_BEST_SIZE);
+    const textW = ctx.measureText(text).width;
+    const startX = cx - (TITLE_BEST_ICON_SIZE + HUD_GAP + textW) / 2;
+    sprites.drawIcon(ctx, 'star', startX, y - TITLE_BEST_ICON_SIZE / 2, TITLE_BEST_ICON_SIZE);
     ctx.textAlign = 'left';
-    ctx.fillText(keyText, startX, y);
-    ctx.fillStyle = START_GUIDE_COLOR;
-    ctx.fillText(desc, startX + keyWidth + gap, y);
+    outlinedText(ctx, text, startX + TITLE_BEST_ICON_SIZE + HUD_GAP, y, TITLE_BEST_SIZE, GOLD_COLOR);
+    ctx.textAlign = 'center';
   }
-  ctx.textAlign = 'center';
+
+  ctx.globalAlpha = blinkAlpha(time);
+  outlinedText(ctx, START_PROMPT, cx, layout.vh - START_PROMPT_BOTTOM_OFFSET, START_PROMPT_SIZE, TEXT_COLOR,
+    layout.vw - HUD_EDGE_PAD * 2);
+  ctx.globalAlpha = 1;
+  outlinedText(ctx, START_HINT, cx, layout.vh - START_HINT_BOTTOM_OFFSET, START_HINT_SIZE, TEXT_MUTED_COLOR,
+    layout.vw - HUD_EDGE_PAD * 2);
 }
 
-function drawScore(ctx: CanvasRenderingContext2D, score: number): void {
-  ctx.fillStyle = TEXT_COLOR;
+// Score text only changes once per round, but the HUD draws every frame —
+// keep the last formatted value instead of calling toLocaleString at 60 fps.
+let lastScore = -1;
+let lastScoreText = '';
+
+export function formatScore(score: number): string {
+  if (score !== lastScore) {
+    lastScore = score;
+    lastScoreText = score.toLocaleString();
+  }
+  return lastScoreText;
+}
+
+function drawScorePill(ctx: CanvasRenderingContext2D, layout: Layout, score: number, level: number): void {
+  const text = formatScore(score);
+  const y = layout.rowY;
+  ctx.font = font(HUD_SCORE_SIZE);
+  const w = Math.max(HUD_SCORE_MIN_W, ctx.measureText(text).width + HUD_PILL_PAD_X * 2);
+  panel(ctx, layout.scoreX, y, w, HUD_ROW_H);
+
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  ctx.font = `${HUD_SCORE_SIZE}px ${HUD_FONT}`;
-  ctx.fillText(`SCORE: ${score.toLocaleString()}`, HUD_EDGE_PAD, HUD_EDGE_PAD);
-}
+  ctx.fillStyle = TEXT_MUTED_COLOR;
+  ctx.font = font(HUD_LABEL_SIZE);
+  ctx.fillText(HUD_SCORE_LABEL, layout.scoreX + HUD_PILL_PAD_X, y + 5);
+  ctx.textBaseline = 'bottom';
+  ctx.fillStyle = TEXT_COLOR;
+  ctx.font = font(HUD_SCORE_SIZE);
+  ctx.fillText(text, layout.scoreX + HUD_PILL_PAD_X, y + HUD_ROW_H - 3);
 
-function drawLives(ctx: CanvasRenderingContext2D, lives: number, vw: number): void {
-  ctx.fillStyle = HUD_LIFE_COLOR;
-  ctx.textAlign = 'right';
-  ctx.textBaseline = 'top';
-  ctx.font = `${HUD_LIFE_SIZE}px ${HUD_FONT}`;
-  const hearts = lives > 0 ? '♥ '.repeat(lives).trim() : '–';
-  ctx.fillText(`LIFE: ${hearts}`, vw - HUD_EDGE_PAD, HUD_EDGE_PAD);
-}
-
-function drawSubtitle(ctx: CanvasRenderingContext2D, text: string, vw: number): void {
-  const w = Math.min(SUBTITLE_PANEL_MAX_W, vw - SUBTITLE_PANEL_MIN_SIDE_PAD * 2);
-  const x = (vw - w) / 2;
-  ctx.fillStyle = SUBTITLE_PANEL_BG;
-  ctx.strokeStyle = SUBTITLE_PANEL_BORDER;
-  ctx.lineWidth = 2;
-  roundRect(ctx, x, SUBTITLE_PANEL_TOP, w, SUBTITLE_PANEL_H, 10);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = SUBTITLE_COLOR;
+  // Level pill right next to the score.
+  const levelText = HUD_LEVEL_PREFIX + level;
+  ctx.font = font(HUD_LEVEL_SIZE);
+  const lw = ctx.measureText(levelText).width + HUD_PILL_PAD_X * 2;
+  const lx = layout.scoreX + w + HUD_GAP;
+  panel(ctx, lx, y, lw, HUD_ROW_H);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = `bold ${SUBTITLE_FONT_SIZE}px ${HUD_FONT}`;
-  ctx.fillText(text, vw / 2, SUBTITLE_PANEL_TOP + SUBTITLE_PANEL_H / 2);
+  ctx.fillStyle = HUD_LEVEL_COLOR;
+  ctx.fillText(levelText, lx + lw / 2, y + HUD_ROW_H / 2 + 1);
 }
+
+function drawLives(ctx: CanvasRenderingContext2D, sprites: Sprites, layout: Layout, lives: number): void {
+  for (let i = 0; i < INITIAL_LIVES; i++) {
+    // Lost hearts stay as faint ghosts so the player sees how many are gone.
+    ctx.globalAlpha = i < lives ? 1 : HEART_LOST_ALPHA;
+    sprites.drawIcon(ctx, 'heart', layout.heartsX + i * (HEART_SIZE + HEART_GAP), layout.heartsY, HEART_SIZE);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawCombo(ctx: CanvasRenderingContext2D, layout: Layout, combo: number): void {
+  if (combo < COMBO_MIN_SHOWN) return;
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  outlinedText(ctx, combo + COMBO_SUFFIX, layout.vw - HUD_EDGE_PAD, layout.heartsY + HEART_SIZE / 2,
+    COMBO_SIZE, COMBO_COLOR);
+}
+
+interface SubtitleToken {
+  text: string;
+  color: string;
+  width: number;
+}
+
+interface SubtitleLayout {
+  maxWidth: number;
+  size: number;
+  width: number;
+  tokens: SubtitleToken[];
+}
+
+const TOKEN_COLORS: Record<string, string> = {
+  청기: SUBTITLE_BLUE_COLOR,
+  백기: SUBTITLE_WHITE_COLOR,
+};
+
+// A command is shown for a few seconds but measured only once: the token
+// split, per-token widths and shrink-to-fit size are cached per Command.
+const subtitleCache = new WeakMap<Command, SubtitleLayout>();
+
+function layoutSubtitle(ctx: CanvasRenderingContext2D, cmd: Command, maxWidth: number): SubtitleLayout {
+  const hit = subtitleCache.get(cmd);
+  if (hit && hit.maxWidth === maxWidth) return hit;
+
+  const words = cmd.text.split(' ');
+  let size = SUBTITLE_FONT_SIZE;
+  let tokens: SubtitleToken[] = [];
+  let width = 0;
+  // Shrink until the whole sentence fits (long compound commands on the
+  // 480-unit-wide cover screen), but never below the legibility floor.
+  for (;;) {
+    ctx.font = font(size);
+    const space = ctx.measureText(' ').width;
+    width = 0;
+    tokens = words.map((w, i) => {
+      const text = i < words.length - 1 ? w + ' ' : w;
+      const tw = ctx.measureText(w).width + (i < words.length - 1 ? space : 0);
+      width += tw;
+      return { text, color: TOKEN_COLORS[w] ?? SUBTITLE_COLOR, width: tw };
+    });
+    if (width <= maxWidth || size <= SUBTITLE_FONT_MIN_SIZE) break;
+    size -= 1;
+  }
+  const result: SubtitleLayout = { maxWidth, size, width, tokens };
+  subtitleCache.set(cmd, result);
+  return result;
+}
+
+/** Command box. `cmd === null` shows the "준비…" lead-in instead. */
+function drawSubtitleBox(ctx: CanvasRenderingContext2D, layout: Layout, cmd: Command | null): void {
+  const r = layout.subtitle;
+  panel(ctx, r.x, r.y, r.w, r.h, SUBTITLE_BORDER);
+  const midY = r.y + r.h / 2 + 1;
+  ctx.textBaseline = 'middle';
+
+  if (!cmd) {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = READY_COLOR;
+    ctx.font = font(SUBTITLE_FONT_SIZE);
+    ctx.fillText(READY_TEXT, r.x + r.w / 2, midY);
+    return;
+  }
+
+  // Colour-code the flag names so the eye can parse the command instantly.
+  const sub = layoutSubtitle(ctx, cmd, r.w - SUBTITLE_TEXT_PAD_X * 2);
+  ctx.font = font(sub.size);
+  ctx.textAlign = 'left';
+  let x = r.x + (r.w - sub.width) / 2;
+  for (const t of sub.tokens) {
+    ctx.fillStyle = t.color;
+    ctx.fillText(t.text, x, midY);
+    x += t.width;
+  }
+}
+
+let rainbow: CanvasGradient | null = null;
+let rainbowX = NaN;
+let rainbowW = NaN;
 
 function drawTimerBar(
   ctx: CanvasRenderingContext2D,
+  sprites: Sprites,
+  layout: Layout,
   remaining: number,
   total: number,
-  vw: number,
 ): void {
-  const w = Math.min(TIMER_BAR_W, vw - SUBTITLE_PANEL_MIN_SIDE_PAD * 2);
-  const x = (vw - w) / 2;
+  const r = layout.timer;
+  sprites.drawIcon(ctx, 'hourglass', r.x - TIMER_ICON_SIZE - 2, r.y + (r.h - TIMER_ICON_SIZE) / 2, TIMER_ICON_SIZE);
+
+  roundRect(ctx, r.x, r.y, r.w, r.h, r.h / 2);
   ctx.fillStyle = TIMER_BAR_BG;
-  ctx.fillRect(x, TIMER_BAR_TOP, w, TIMER_BAR_H);
+  ctx.fill();
 
   const ratio = total > 0 ? Math.max(0, Math.min(1, remaining / total)) : 0;
   if (ratio <= 0) return;
 
-  // Gradient spans the full bar so hues stay anchored as the bar drains.
-  const gradient = ctx.createLinearGradient(x, TIMER_BAR_TOP, x + w, TIMER_BAR_TOP);
-  const stops = TIMER_BAR_RAINBOW;
-  for (let i = 0; i < stops.length; i++) {
-    gradient.addColorStop(i / (stops.length - 1), stops[i]!);
+  // The gradient spans the full bar so hues stay anchored as it drains; it
+  // only depends on the bar rect, so build it once per layout.
+  if (!rainbow || rainbowX !== r.x || rainbowW !== r.w) {
+    rainbow = ctx.createLinearGradient(r.x, 0, r.x + r.w, 0);
+    const stops = TIMER_BAR_RAINBOW;
+    for (let i = 0; i < stops.length; i++) rainbow.addColorStop(i / (stops.length - 1), stops[i]!);
+    rainbowX = r.x;
+    rainbowW = r.w;
   }
-  ctx.fillStyle = gradient;
-  ctx.fillRect(x, TIMER_BAR_TOP, w * ratio, TIMER_BAR_H);
+  ctx.save();
+  roundRect(ctx, r.x, r.y, r.w, r.h, r.h / 2);
+  ctx.clip();
+  ctx.fillStyle = rainbow;
+  ctx.fillRect(r.x, r.y, r.w * ratio, r.h);
+  ctx.restore();
 }
 
-function drawOutcome(
-  ctx: CanvasRenderingContext2D,
-  outcome: 'SUCCESS' | 'FAIL',
-  vw: number,
-  vh: number,
-): void {
+function drawOutcome(ctx: CanvasRenderingContext2D, layout: Layout, state: GameState): void {
+  const success = state.outcome === 'SUCCESS';
+  // Pop-in: starts oversized and settles to 1× within OUTCOME_POP_MS.
+  const elapsed = JUDGE_HOLD_MS - state.outcomeMs;
+  const t = Math.max(0, Math.min(1, elapsed / OUTCOME_POP_MS));
+  const scale = OUTCOME_POP_SCALE + (1 - OUTCOME_POP_SCALE) * t;
+  ctx.save();
+  ctx.translate(layout.vw / 2, layout.outcomeY);
+  ctx.scale(scale, scale);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = `bold ${OUTCOME_FONT_SIZE}px ${HUD_FONT}`;
-  ctx.fillStyle = outcome === 'SUCCESS' ? OUTCOME_SUCCESS_COLOR : OUTCOME_FAIL_COLOR;
-  const text = outcome === 'SUCCESS' ? OUTCOME_SUCCESS_TEXT : OUTCOME_FAIL_TEXT;
-  ctx.fillText(text, vw / 2, vh - OUTCOME_BOTTOM_OFFSET);
+  outlinedText(ctx, success ? OUTCOME_SUCCESS_TEXT : OUTCOME_FAIL_TEXT, 0, 0, OUTCOME_FONT_SIZE,
+    success ? OUTCOME_SUCCESS_COLOR : OUTCOME_FAIL_COLOR);
+  ctx.restore();
 }
 
-function drawGameOver(ctx: CanvasRenderingContext2D, score: number, vw: number, vh: number): void {
-  ctx.fillStyle = 'rgba(0,0,0,0.6)';
-  ctx.fillRect(0, 0, vw, vh);
-
+function drawLevelUp(ctx: CanvasRenderingContext2D, sprites: Sprites, layout: Layout, state: GameState): void {
+  const text = LEVELUP_TEXT_PREFIX + state.level;
+  // Hold at full opacity, then fade out over the last third.
+  ctx.globalAlpha = Math.min(1, (state.levelUpMs / LEVELUP_BANNER_MS) * 3);
+  ctx.font = font(LEVELUP_FONT_SIZE);
+  const textW = ctx.measureText(text).width;
+  const cx = layout.vw / 2;
+  const iconY = layout.outcomeY - LEVELUP_ICON_SIZE / 2;
+  sprites.drawIcon(ctx, 'star', cx - textW / 2 - LEVELUP_ICON_SIZE - HUD_GAP, iconY, LEVELUP_ICON_SIZE);
+  sprites.drawIcon(ctx, 'star', cx + textW / 2 + HUD_GAP, iconY, LEVELUP_ICON_SIZE);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-
-  ctx.fillStyle = GAMEOVER_TITLE_COLOR;
-  ctx.font = `bold ${GAMEOVER_TITLE_SIZE}px ${HUD_FONT}`;
-  ctx.fillText(GAMEOVER_TITLE, vw / 2, vh / 2 - 40);
-
-  ctx.fillStyle = TEXT_COLOR;
-  ctx.font = `${HUD_SCORE_SIZE}px ${HUD_FONT}`;
-  ctx.fillText(`최종 점수: ${score.toLocaleString()}`, vw / 2, vh / 2 + 20);
-
-  ctx.font = `${GAMEOVER_HINT_SIZE}px ${HUD_FONT}`;
-  ctx.fillText(GAMEOVER_HINT, vw / 2, vh / 2 + 70);
+  outlinedText(ctx, text, cx, layout.outcomeY, LEVELUP_FONT_SIZE, LEVELUP_COLOR);
+  ctx.globalAlpha = 1;
 }
 
 function drawIconButton(
   ctx: CanvasRenderingContext2D,
+  sprites: Sprites,
   r: Rect,
-  glyph: string,
+  icon: IconName,
   active: boolean,
 ): void {
-  ctx.fillStyle = ICON_BTN_BG;
-  ctx.strokeStyle = active ? ICON_BTN_BORDER_ACTIVE : ICON_BTN_BORDER;
-  ctx.lineWidth = 2;
-  roundRect(ctx, r.x, r.y, r.w, r.h, 10);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = active ? ICON_BTN_BORDER_ACTIVE : TEXT_COLOR;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.font = `${ICON_BTN_FONT_SIZE}px ${HUD_FONT}`;
-  ctx.fillText(glyph, r.x + r.w / 2, r.y + r.h / 2 + 1);
+  panel(ctx, r.x, r.y, r.w, r.h, active ? ICON_BTN_BORDER_ACTIVE : undefined, PANEL_RADIUS);
+  const size = r.w * ICON_BTN_ICON_RATIO;
+  sprites.drawIcon(ctx, icon, r.x + (r.w - size) / 2, r.y + (r.h - size) / 2, size);
 }
 
-function drawFlagButtons(
-  ctx: CanvasRenderingContext2D,
-  ui: UiButtons,
-  flags: FlagsState,
-): void {
-  for (const b of ui.flags) {
+function drawFlagButtons(ctx: CanvasRenderingContext2D, layout: Layout, flags: FlagsState): void {
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const b of layout.flags) {
     const active = flags[b.side] === b.pos;
     const isBlue = b.side === 'blue';
-    const bg = isBlue
+    const cx = b.rect.x + b.rect.w / 2;
+    const cy = b.rect.y + b.rect.h / 2;
+    // The button matching the current flag pose looks pressed-in.
+    const scale = active ? FLAG_BTN_ACTIVE_SCALE : 1;
+    const w = b.rect.w * scale;
+    const h = b.rect.h * scale;
+
+    roundRect(ctx, cx - w / 2, cy - h / 2, w, h, FLAG_BTN_RADIUS);
+    ctx.fillStyle = isBlue
       ? (active ? FLAG_BTN_BLUE_BG_ACTIVE : FLAG_BTN_BLUE_BG)
       : (active ? FLAG_BTN_WHITE_BG_ACTIVE : FLAG_BTN_WHITE_BG);
-    const labelColor = isBlue ? FLAG_BTN_LABEL_BLUE : FLAG_BTN_LABEL_WHITE;
-
-    ctx.fillStyle = bg;
-    ctx.strokeStyle = FLAG_BTN_BORDER;
-    ctx.lineWidth = 2;
-    roundRect(ctx, b.rect.x, b.rect.y, b.rect.w, b.rect.h, FLAG_BTN_RADIUS);
     ctx.fill();
+    ctx.strokeStyle = active ? FLAG_BTN_BORDER_ACTIVE : FLAG_BTN_BORDER;
+    ctx.lineWidth = FLAG_BTN_BORDER_W;
     ctx.stroke();
 
-    ctx.fillStyle = labelColor;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = `bold ${FLAG_BTN_LABEL_FONT_SIZE}px ${HUD_FONT}`;
-    const arrow = b.pos === 'UP' ? '▲' : '▼';
-    ctx.fillText(arrow, b.rect.x + b.rect.w / 2, b.rect.y + b.rect.h / 2 - 8);
-
-    ctx.font = `${FLAG_BTN_KEY_FONT_SIZE}px ${HUD_FONT}`;
-    ctx.fillText(b.key, b.rect.x + b.rect.w / 2, b.rect.y + b.rect.h / 2 + 16);
+    ctx.fillStyle = isBlue ? FLAG_BTN_LABEL_BLUE : FLAG_BTN_LABEL_WHITE;
+    ctx.font = font(FLAG_BTN_ARROW_SIZE);
+    ctx.fillText(b.pos === 'UP' ? '▲' : '▼', cx, cy + FLAG_BTN_ARROW_DY);
+    ctx.font = font(FLAG_BTN_LABEL_SIZE);
+    ctx.fillText(`${FLAG_SIDE_LABEL[b.side]} ${b.key}`, cx, cy + FLAG_BTN_LABEL_DY);
   }
-}
-
-function drawHelpOverlay(ctx: CanvasRenderingContext2D, vw: number, vh: number): void {
-  ctx.fillStyle = HELP_OVERLAY_BG;
-  ctx.fillRect(0, 0, vw, vh);
-
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-
-  ctx.fillStyle = TEXT_COLOR;
-  ctx.font = `bold ${HELP_TITLE_SIZE}px ${HUD_FONT}`;
-  ctx.fillText(HELP_TITLE, vw / 2, vh * 0.18);
-
-  ctx.font = `${HELP_LINE_SIZE}px ${HUD_FONT}`;
-  const lines: ReadonlyArray<readonly [string, string]> = START_GUIDE_LINES;
-  const top = vh * 0.30;
-  for (let i = 0; i < lines.length; i++) {
-    const [key, desc] = lines[i]!;
-    const y = top + HELP_LINE_GAP * (i + 1);
-    const keyText = `[${key}]`;
-    ctx.fillStyle = START_GUIDE_KEY_COLOR;
-    const keyWidth = ctx.measureText(keyText).width;
-    const descWidth = ctx.measureText(desc).width;
-    const gap = 16;
-    const totalW = keyWidth + gap + descWidth;
-    const startX = (vw - totalW) / 2;
-    ctx.textAlign = 'left';
-    ctx.fillText(keyText, startX, y);
-    ctx.fillStyle = TEXT_COLOR;
-    ctx.fillText(desc, startX + keyWidth + gap, y);
-  }
-  ctx.textAlign = 'center';
-
-  ctx.fillStyle = HELP_HINT_COLOR;
-  ctx.font = `${HELP_HINT_SIZE}px ${HUD_FONT}`;
-  ctx.fillText(HELP_HINT, vw / 2, vh - 56);
-}
-
-function drawHighScorePanel(
-  ctx: CanvasRenderingContext2D,
-  vw: number,
-  vh: number,
-  topScores: ReadonlyArray<ScoreEntry>,
-): void {
-  // The panel is confined to the band between the centered overlay text
-  // (game-over / pause hints) and the bottom prompt area, so it can never
-  // cover either; rows beyond the band are dropped (short viewports like
-  // the Fold 7 unfolded main screen show fewer rows, tall ones show all).
-  const bandTop = vh / 2 + HIGHSCORE_PANEL_TOP_CLEARANCE;
-  const bandBottom = vh - HIGHSCORE_PANEL_BOTTOM_CLEARANCE;
-  const headerH = HIGHSCORE_PANEL_PAD_Y * 2 + HIGHSCORE_TITLE_SIZE + HIGHSCORE_TITLE_GAP;
-  const maxRows = Math.floor((bandBottom - bandTop - headerH) / HIGHSCORE_LINE_GAP);
-  if (maxRows < 1) return;
-
-  const rows = Math.min(topScores.length, maxRows);
-  const bodyRows = Math.max(rows, 1);
-  const w = Math.min(HIGHSCORE_PANEL_W, vw - SUBTITLE_PANEL_MIN_SIDE_PAD * 2);
-  const h = headerH + bodyRows * HIGHSCORE_LINE_GAP;
-  const x = (vw - w) / 2;
-  const y = bandBottom - h;
-
-  // Panel
-  ctx.fillStyle = HIGHSCORE_PANEL_BG;
-  ctx.strokeStyle = HIGHSCORE_PANEL_BORDER;
-  ctx.lineWidth = 2;
-  roundRect(ctx, x, y, w, h, HIGHSCORE_PANEL_RADIUS);
-  ctx.fill();
-  ctx.stroke();
-
-  // Title
-  ctx.fillStyle = HIGHSCORE_RANK_COLOR;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'top';
-  ctx.font = `bold ${HIGHSCORE_TITLE_SIZE}px ${HUD_FONT}`;
-  ctx.fillText(HIGHSCORE_TITLE, x + w / 2, y + HIGHSCORE_PANEL_PAD_Y);
-
-  const bodyTop = y + HIGHSCORE_PANEL_PAD_Y + HIGHSCORE_TITLE_SIZE + HIGHSCORE_TITLE_GAP;
-  ctx.font = `${HIGHSCORE_LINE_SIZE}px ${HUD_FONT}`;
-  ctx.textBaseline = 'middle';
-
-  if (rows === 0) {
-    ctx.fillStyle = HIGHSCORE_DATE_COLOR;
-    ctx.fillText(HIGHSCORE_EMPTY_TEXT, x + w / 2, bodyTop + HIGHSCORE_LINE_GAP / 2);
-    return;
-  }
-
-  const display = displayRows(topScores);
-  for (let i = 0; i < rows; i++) {
-    const row = display[i]!;
-    const lineY = bodyTop + i * HIGHSCORE_LINE_GAP + HIGHSCORE_LINE_GAP / 2;
-
-    ctx.fillStyle = HIGHSCORE_RANK_COLOR;
-    ctx.textAlign = 'left';
-    ctx.fillText(row.rank, x + HIGHSCORE_PANEL_PAD_X, lineY);
-
-    ctx.fillStyle = HIGHSCORE_SCORE_COLOR;
-    ctx.textAlign = 'right';
-    ctx.fillText(row.score, x + w / 2 + HIGHSCORE_SCORE_COL_DX, lineY);
-
-    ctx.fillStyle = HIGHSCORE_DATE_COLOR;
-    ctx.textAlign = 'right';
-    ctx.fillText(row.date, x + w - HIGHSCORE_PANEL_PAD_X, lineY);
-  }
-}
-
-interface HighScoreDisplayRow {
-  rank: string;
-  score: string;
-  date: string;
-}
-
-// The panel renders every frame while the game idles, but its text only
-// changes when a new topScores array arrives — cache the formatted strings
-// per array so the render loop does no Date/locale work.
-const displayRowCache = new WeakMap<ReadonlyArray<ScoreEntry>, HighScoreDisplayRow[]>();
-
-function displayRows(topScores: ReadonlyArray<ScoreEntry>): HighScoreDisplayRow[] {
-  let rows = displayRowCache.get(topScores);
-  if (!rows) {
-    rows = topScores.map((entry, i) => ({
-      rank: `${i + 1}.`,
-      score: entry.score.toLocaleString(),
-      date: formatScoreDate(entry.date),
-    }));
-    displayRowCache.set(topScores, rows);
-  }
-  return rows;
-}
-
-function formatScoreDate(ms: number): string {
-  const d = new Date(ms);
-  const yyyy = d.getFullYear();
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd}`;
-}
-
-function drawPauseOverlay(ctx: CanvasRenderingContext2D, vw: number, vh: number): void {
-  ctx.fillStyle = PAUSE_OVERLAY_BG;
-  ctx.fillRect(0, 0, vw, vh);
-
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-
-  ctx.fillStyle = PAUSE_TITLE_COLOR;
-  ctx.font = `bold ${PAUSE_TITLE_SIZE}px ${HUD_FONT}`;
-  ctx.fillText(PAUSE_TITLE, vw / 2, vh / 2 - 20);
-
-  ctx.fillStyle = PAUSE_HINT_COLOR;
-  ctx.font = `${PAUSE_HINT_SIZE}px ${HUD_FONT}`;
-  ctx.fillText(PAUSE_HINT, vw / 2, vh / 2 + 30);
-}
-
-function roundRect(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number,
-): void {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
 }

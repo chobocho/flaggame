@@ -1,0 +1,14 @@
+{
+  "cell": 64,
+  "icons": [
+    "pause",
+    "play",
+    "help",
+    "sound_on",
+    "sound_off",
+    "heart",
+    "star",
+    "restart",
+    "hourglass"
+  ]
+}

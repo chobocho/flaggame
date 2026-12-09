@@ -293,6 +293,26 @@
             <span class="tag phase">Phase 16</span> <strong>점수 연동 TTS 속도 가변화</strong>
             <p>점수(또는 스테이지)가 올라갈수록 <code>SpeechSynthesisUtterance.rate</code> 값을 점진적으로 증가시켜 명령 발화 속도가 빨라지도록 구현. 최소/최대 rate 범위(예: 1.0 ~ 1.8)와 증가 곡선을 상수화하여 난이도 커브(Phase 6)와 일관되게 조정.</p>
         </li>
+        <li>
+            <span class="tag phase">Phase 17</span> <strong>gamemaker 에셋 파이프라인</strong>
+            <p><code>scripts/make_assets.py</code>가 gamemaker 저장소의 코드 기반 생성기에서 필요한 에셋만 뽑아 <code>src/assets/</code>에 저장: 데이지 들판 배경(낮/해 질 녘), 화면 단추 도트 아이콘 9종, 효과음 9종, 배경 음악 '들판'. Vite <code>assetsInlineLimit</code>로 모두 Base64 인라인하여 단일 파일 빌드 유지. <em>테스트:</em> 아이콘 목록(atlas.json)과 코드가 쓰는 아이콘의 일치 검사.</p>
+        </li>
+        <li>
+            <span class="tag phase">Phase 18</span> <strong>사운드 (효과음 · BGM · 음소거)</strong>
+            <p>Web Audio 기반 <code>SoundManager</code>: 깃발/성공/실패/준비/시작/레벨업/게임오버/신기록 효과음과 끊김 없는 BGM 루프. 일시 정지·결과 화면에서 BGM 덕킹, 탭 숨김 시 오디오 정지. 음소거 버튼 + <code>M</code> 키, 설정은 localStorage에 보존. <em>테스트:</em> 설정 저장/복원/손상 데이터, data URI 디코딩.</p>
+        </li>
+        <li>
+            <span class="tag phase">Phase 19</span> <strong>게임 규칙 개선 (상태 기계 재작성)</strong>
+            <p>async 루프를 tick 구동 FSM으로 교체(IDLE→READY→WAITING→JUDGING→GAME_OVER). "준비…" 리드인, 5라운드마다 레벨업, 최대 콤보 기록, 게임오버 직후 오입력 방지 잠금, 탭 이탈 시 자동 일시 정지. <em>테스트:</em> 상태 전이·점수·콤보·레벨·일시 정지·재시작 잠금 단위 테스트.</p>
+        </li>
+        <li>
+            <span class="tag phase">Phase 20</span> <strong>화면 전면 개편</strong>
+            <p>들판 배경(레벨이 오를수록 해 질 녘으로 전환), 타이틀 화면(로고·데모 동작·BEST), 도트 아이콘 HUD(하트·레벨·콤보), 깃발 이름 색상 자막, 스프링 기반 팔 애니메이션, 다리·그림자가 있는 캐릭터, 색종이·점수 팝업·실패 플래시, 결과 화면(신기록·통계·순위 강조). <em>테스트:</em> 스프링 수렴/안정성, 데모 포즈 순환.</p>
+        </li>
+        <li>
+            <span class="tag phase">Phase 21</span> <strong>갤럭시 폴드7 레이아웃 검증</strong>
+            <p>모든 HUD 좌표를 <code>computeLayout</code> 한 곳에서 계산. 접힌 화면(360×840)과 펼친 화면(688×765)에서 컨트롤이 화면 안에 있고 서로 겹치지 않으며 올린 깃발이 타이머를 가리지 않음을 단위 테스트로 보장. safe-area / <code>dvh</code> 대응. <em>검증:</em> Playwright로 두 화면에서 터치 플레이 E2E.</p>
+        </li>
     </ul>
 </div>
 

@@ -25,8 +25,19 @@ export interface DifficultyParams {
   compoundProb: number;
   /** Probability that the command targets both flags at once ("둘다 …"). */
   bothProb: number;
-  /** Milliseconds the player has to settle on the target state after speech ends. */
+  /** Milliseconds the player has to settle on the target state (runs while the command is spoken). */
   timeLimitMs: number;
   /** SpeechSynthesisUtterance.rate — scales with round to accelerate command speech. */
   ttsRate: number;
 }
+
+/** Things the state machine announces; the engine maps them to sound,
+ *  particles, haptics and persistence so the rules stay presentation-free. */
+export type GameEvent =
+  | { type: 'ready' }
+  | { type: 'go' }
+  | { type: 'flag'; side: FlagSide; pos: FlagPos }
+  | { type: 'success'; gain: number; combo: number }
+  | { type: 'fail'; livesLeft: number }
+  | { type: 'levelUp'; level: number }
+  | { type: 'gameOver'; score: number };

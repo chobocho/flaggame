@@ -3,6 +3,8 @@ import {
   FLAG_H,
   FLAG_WAVE_SEGMENTS,
   FLAG_WAVE_AMPL,
+  FLAG_WAVE_AMPL_MAX,
+  FLAG_WAVE_SPEED_GAIN,
   FLAG_WAVE_FREQ,
   FLAG_WAVE_SPEED,
   FLAG_FOLD_LINES,
@@ -27,10 +29,15 @@ export function drawWavingFlag(
   side: FlagSide,
   outward: -1 | 1,
   time: number,
+  armSpeed: number,
 ): void {
   const baseColor = side === 'blue' ? BLUE_FLAG_COLOR : WHITE_FLAG_COLOR;
   const segments = FLAG_WAVE_SEGMENTS;
   const segW = FLAG_W / segments;
+  const waveAmpl = Math.min(
+    FLAG_WAVE_AMPL_MAX,
+    FLAG_WAVE_AMPL + Math.abs(armSpeed) * FLAG_WAVE_SPEED_GAIN,
+  );
 
   // Build top and bottom edges as polylines with a sine-wave Y offset whose
   // amplitude grows with distance from the pole (the cloth flaps more at the
@@ -41,7 +48,7 @@ export function drawWavingFlag(
     const t = i / segments;
     const xLocal = i * segW * outward;
     const x = poleX + xLocal;
-    const ampl = FLAG_WAVE_AMPL * t;
+    const ampl = waveAmpl * t;
     const phase = time * FLAG_WAVE_SPEED - t * FLAG_WAVE_FREQ * Math.PI;
     const dy = Math.sin(phase) * ampl;
     top.push({ x, y: poleTopY + dy });
